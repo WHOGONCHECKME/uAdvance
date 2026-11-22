@@ -1593,14 +1593,17 @@ function renderArticle(a, fullText) {
 
   const date = formatDate(a.published_date);
   const author = cleanAuthor(a.author);
-  const tag = (a.heading || '').trim();
+    const tag = (a.heading || '').trim();
   const summary = a.summary || '';
+  const words = fullText ? fullText.trim().split(/\s+/).length : 0;
+  const hc = tag ? headingColor(tag) : null;
   const metaParts = [
     a.publication,
     date,
     author ? `By ${author}` : '',
-    tag
-  ].filter(Boolean).map(x => `<span>${escapeHtml(x)}</span>`).join('');
+    words ? `${words.toLocaleString('en-AU')} words` : ''
+  ].filter(Boolean).map(x => `<span>${escapeHtml(x)}</span>`).join('')
+  + (hc ? `<span class="heading-pill" style="background:${hc.bg};color:${hc.text};border:1px solid ${hc.border}">${escapeHtml(tag)}</span>` : '');
   const sourceLink = a.final_url
     ? `<a class="article-source-link" href="${a.final_url}" target="_blank">↗ View original source</a>`
     : a.factiva_url
