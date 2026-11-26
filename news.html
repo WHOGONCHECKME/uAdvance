@@ -325,6 +325,16 @@
     color: var(--faint);
     margin-left: auto;
   }
+
+  .card-source {
+    font-size: 11px;
+    color: var(--faint);
+    white-space: nowrap;
+    overflow: hidden;
+    text-overflow: ellipsis;
+    min-width: 0;
+  }
+
   /* Article-card title text with two-line truncation. */
   .card-title {
     font-family: var(--serif);
@@ -1527,6 +1537,7 @@ function renderList() {
     return `<div class="article-card${isActive}" data-article-id="${escapeHtml(a.id)}" onclick="selectArticle('${a.id}')">
       <div class="card-meta">
         ${hc ? `<span class="heading-pill" style="background:${hc.bg};color:${hc.text};border:1px solid ${hc.border}">${escapeHtml(heading)}</span>` : ''}
+        ${a.publication ? `<span class="card-source">${escapeHtml(a.publication)}</span>` : ''}
         <span class="card-date">${date}</span>
       </div>
       <div class="card-title">${escapeHtml(a.title || 'Untitled')}</div>
