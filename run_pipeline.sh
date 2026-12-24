@@ -42,7 +42,20 @@ echo "▶  Step 5/5 — Upload to Railway"
 cd "$SCRIPT_DIR"
 echo "  Checkpointing WAL..."
 sqlite3 uadvance.db "PRAGMA wal_checkpoint(TRUNCATE);"
-railway volume files upload uadvance.db /data/uadvance.db --overwrite
+# Look up the volume so Railway doesn't stop to ask "Select a volume".
+# Set RAILWAY_VOLUME to a volume name or ID to skip the lookup.
+VOLUME="${RAILWAY_VOLUME:-}"
+if [ -z "$VOLUME" ]; then
+  VOLUME="$(railway volume list --json | "$PYTHON" -c '
+import json, sys
+vols = [v for v in json.load(sys.stdin)["volumes"] if not v.get("isPendingDeletion")]
+if len(vols) != 1:
+    names = ", ".join(v["name"] for v in vols) or "none"
+    sys.exit(f"  Expected 1 Railway volume, found {len(vols)}: {names}. Set RAILWAY_VOLUME to choose one.")
+print(vols[0]["id"])
+')"
+fi
+railway volume files --volume "$VOLUME" upload uadvance.db /data/uadvance.db --overwrite
 
 echo ""
 echo "═══════════════════════════════════════════"
